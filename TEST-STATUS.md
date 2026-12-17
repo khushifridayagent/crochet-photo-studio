@@ -1,3 +1,7 @@
+## v2.1 compact AI cutout
+
+See [verification/AI-CUTOUT.md](verification/AI-CUTOUT.md) for local Chromium inference, package integrity, exact fixture scores, and untested cases. The v2.0 notes below are historical.
+
 # Verification status — v2.0
 - 16/16 Node tests passed: original eight plus 49-category coverage, valid recommendations, all 12 themes retained, layout validation, rotated extreme aspect-ratio fit, prop compatibility, pair/charms layout defaults, invalid placement, and centered framing.
 - JavaScript syntax checks passed, including standalone bundle.

@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {prepare,alphaFromOutput,SIZE} from '../public/cutout-core.mjs';
+const N=SIZE*SIZE,shape=[1,1,SIZE,SIZE];const sample=()=>{let rgba=new Uint8ClampedArray(4*N);rgba[0]=10;rgba[1]=20;rgba[2]=40;rgba[3]=255;return rgba;};const probabilities=()=>{const d=new Float32Array(N);d.fill(.1);d.fill(.9,N/2);return d;};
+test('CHW RGB, expected shape and source max normalization',()=>{const c=prepare(sample());assert.equal(c.length,3*N);for(const [i,v,m,s] of [[0,10,.485,.229],[N,20,.456,.224],[2*N,40,.406,.225]])assert.ok(Math.abs(c[i]-(v/40-m)/s)<1e-6);});
+test('alpha channel does not alter source scaling',()=>{const a=sample(),b=sample();for(let i=3;i<a.length;i+=4)b[i]=171;assert.deepEqual(prepare(a),prepare(b));});
+test('normalizer rejects malformed input',()=>{assert.throws(()=>prepare(new Uint8ClampedArray(4)),/input/);assert.throws(()=>prepare(new Uint8Array(4*N)),/input/);});
+test('solid color and all-black frames abstain, without creating a mask',()=>{for(const v of [0,127,255])assert.throws(()=>prepare(new Uint8ClampedArray(4*N).fill(v)),/flat/);});
+test('strong probabilistic mask normalized to original opacity order',()=>{const x=alphaFromOutput(probabilities(),shape);assert.equal(x[0],0);assert.equal(x[N-1],255);});
+test('already-sigmoided probabilities are not sigmoid-compressed',()=>{const t=probabilities();t[100]=.5;const a=alphaFromOutput(t,shape);assert.ok(a[100]===127||a[100]===128);});
+test('reject incorrect dimensionality, length and type',()=>{for(const [d,s] of [[new Uint8Array(N),shape],[new Float32Array(8),shape],[probabilities(),[1,320,320]]])assert.throws(()=>alphaFromOutput(d,s),/output/);});
+test('invalid outputs rejected rather than marked ready',()=>{for(const bad of [NaN,Infinity,-.1,1.1]){const t=probabilities();t[4]=bad;assert.throws(()=>alphaFromOutput(t,shape),/output/);}});
+test('weak, empty and uniform masks abstain',()=>{for(const d of [new Float32Array(N),new Float32Array(N).fill(.97),Float32Array.from({length:N},(_,i)=>i<5000?.11:.12),Float32Array.from({length:N},(_,i)=>i<5000?.01:.23)])assert.throws(()=>alphaFromOutput(d,shape),/uncertain/);});
+test('reject near-full or near-empty subject evidence',()=>{for(const bg of [0,1]){const d=new Float32Array(N).fill(bg);d[0]=1-bg;assert.throws(()=>alphaFromOutput(d,shape),/uncertain/);}});
