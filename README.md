@@ -1,2 +1,13 @@
-# crochet-photo-studio
-Browser-based product photo editor for crochet makers.
+# Crochet Photo Studio v2.0 — All Crochet Products
+A browser-only, category-aware crochet product photo compositor. 49 product categories in six groups, including a custom catch-all. Three photography layouts: upright/tabletop, overhead flat lay, and hanging/vertical. Twelve original deterministic scene presets, manual polygon/brush alpha masking, optional local BiRefNet model, custom background photos, JPG/PNG/WebP and transparent PNG export, batch ZIP. No paid API, account, backend or personal photos in the source.
+
+## Deploy
+Import this repository in Netlify: build command `npm test`, publish directory `public`. Or upload the contents of `public/` directly to https://app.netlify.com/drop. Local: `npm test` then `npm start` and visit http://localhost:8000. Requires a modern browser. No npm dependencies for the core editor.
+
+## Workflow
+Upload or paste an image, use AI cutout (experimental; downloads a large model) or Trace subject (click around outline, Close outline, then erase/restore and Apply mask). Select the product category to apply recommended layout, crop and framing. The five recommended themes move to the top; all 12 remain accessible. Choose a theme and adjust size, position, rotation, shadow, brightness and variation. For pairs or sets, trace the first item, close the outline, enable Add separate item, then trace and close additional outlines before applying the mask. For flat/hanging layouts, vertical position means the product center; upright uses the bottom edge. Export one or all twelve. For genuinely photographic scenes, upload your own licensed background photograph. Transparent PNG inputs skip the cutout step. Always check product colors, edges and scale before publishing.
+
+## Limitations and privacy
+Presets are procedural canvas artwork, not photorealistic generative AI. AI cutout uses browser-side Transformers.js 3.8.1 and MIT-listed onnx-community/BiRefNet-ONNX, fetched from external hosts; model revision is not pinned, first run is bandwidth and memory intensive. Automatic segmentation is not guaranteed to exclude hands or preserve every fine fiber. No server receives input photos; external script/model downloads still expose ordinary connection metadata. Source images resized to at most 2400 pixels. No true generative relighting, unseen details, virtual try-on, automatic product categorization, or exact match to ChatGPT image editing. Layouts do not change the camera angle of the original product. Use a real overhead photo for flat lays and an appropriately oriented photo for hanging layouts. The editor preserves captured pixels, not missing or hidden portions. Exports are deterministic given the same input cutout, settings and browser. Manual editing is not automatic. No photos are bundled. Review licensing of any custom background before commercial use.
+
+Sources: https://huggingface.co/onnx-community/BiRefNet-ONNX ; https://github.com/huggingface/transformers.js ; https://docs.netlify.com/start/quickstarts/netlify-drop-quickstart/ ; https://www.photoroom.com/blog/enhance-a-photo
